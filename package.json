@@ -1,0 +1,15 @@
+{
+  "name": "gothic-vault-thrust-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Architectural graphic-statics and masonry arch equilibrium workbench with funicular thrust lines, middle-third kern, flying buttresses, factor of safety and hinge-collapse detection.",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test tests/core.test.mjs",
+    "serve": "python3 -m http.server 8000 --directory web"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
