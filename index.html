@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Made by Farbod Yekta. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gothic Vault &amp; Masonry Thrust-Line Studio · ClayFolks</title>
+  <meta name="description" content="Graphic-statics workbench for masonry arches and vaults: funicular thrust lines, middle-third kern, flying buttresses, factor of safety and hinge-collapse detection.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>:root { --accent: #c9a35a; --accent-2: #f0d69a; --line: rgba(212, 175, 95, 0.22); } body { background-color: #0a0908; }</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" class="brand-icon">
+      <div>
+        <p class="eyebrow">ClayFolks · Architectural Graphic Statics &amp; Masonry Mechanics Laboratory</p>
+        <h1>Gothic Vault &amp; Masonry Thrust-Line Studio</h1>
+      </div>
+    </div>
+    <div id="pro-slot" class="pro-slot"></div>
+  </header>
+
+  <main class="layout">
+    <div class="col">
+      <section class="panel" aria-label="Arch elevation">
+        <div class="panel-head">
+          <div>
+            <h2>Arch Elevation &amp; Line of Thrust</h2>
+            <p class="muted">Stereotomy of the voussoirs · funicular thrust line · middle-third kern boundaries (dashed)</p>
+          </div>
+          <div class="seg" role="group" aria-label="Arch type" id="types">
+            <button type="button" data-type="gothic" class="active">Pointed Gothic</button>
+            <button type="button" data-type="roman">Roman Semicircular</button>
+            <button type="button" data-type="catenary">Catenary</button>
+          </div>
+        </div>
+        <canvas id="arch" class="plot" aria-label="Masonry arch with thrust line"></canvas>
+        <div class="legend">
+          <span><i style="background:#ff5a4e"></i>Thrust line</span>
+          <span><i style="background:#f0d69a"></i>Middle-third kern</span>
+          <span><i style="background:#8fb4d8"></i>Joint normals / reactions</span>
+          <span><i style="background:#ef6b6b"></i>Hinge (collapse mechanism)</span>
+        </div>
+        <div class="readout six">
+          <div><span>Equilibrium state</span><strong id="r-state">—</strong></div>
+          <div><span>Geometric factor of safety</span><strong id="r-fs">—</strong></div>
+          <div><span>Crown thrust H</span><strong id="r-h">—</strong></div>
+          <div><span>Admissible H range</span><strong id="r-range">—</strong></div>
+          <div><span>Springing thrust</span><strong id="r-spring">—</strong></div>
+          <div><span>Max |e| / (t/2)</span><strong id="r-ecc">—</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><h2>Joint Eccentricity &amp; Force Polygon</h2><p class="muted">Eccentricity of the thrust at every joint, normalised by the half-thickness · graphic-statics force polygon</p></div></div>
+        <div class="plots2">
+          <div><p class="plot-title">Joint eccentricity e / (t/2)</p><canvas id="ecc" class="plot" height="250"></canvas></div>
+          <div><p class="plot-title">Force polygon (voussoir weights &amp; reactions)</p><canvas id="poly" class="plot" height="250"></canvas></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Arch Geometry</h2>
+        <label class="slider"><span>Clear span (m)</span><output id="span-out">8.0</output><input type="range" id="span" min="3" max="16" step="0.1" value="8"></label>
+        <label class="slider"><span>Rise / span ratio</span><output id="rise-out">0.87</output><input type="range" id="rise" min="0.35" max="1.1" step="0.01" value="0.87"></label>
+        <label class="slider"><span>Ring thickness t (m)</span><output id="thick-out">0.55</output><input type="range" id="thick" min="0.10" max="1.40" step="0.01" value="0.55"></label>
+        <label class="slider"><span>Stone voussoir count</span><output id="vous-out">21</output><input type="range" id="vous" min="7" max="41" step="2" value="21"></label>
+        <label class="slider"><span>Out-of-plane depth (m)</span><output id="depth-out">1.0</output><input type="range" id="depth" min="0.3" max="3" step="0.1" value="1"></label>
+        <label class="slider"><span>Masonry density (kg/m³)</span><output id="dens-out">2400</output><input type="range" id="dens" min="1600" max="2900" step="50" value="2400"></label>
+      </section>
+
+      <section class="panel">
+        <h2>Flying Buttress &amp; Loading</h2>
+        <label class="slider"><span>Buttress counterweight → horizontal reaction (share of crown thrust)</span><output id="butt-out">0%</output><input type="range" id="butt" min="0" max="90" step="1" value="0"></label>
+        <label class="slider"><span>Buttress application level (fraction of rise)</span><output id="blevel-out">0.55</output><input type="range" id="blevel" min="0.3" max="0.9" step="0.01" value="0.55"></label>
+        <label class="slider"><span>Extrados fill / surcharge factor</span><output id="surch-out">0.00</output><input type="range" id="surch" min="0" max="1.5" step="0.05" value="0"></label>
+        <div class="readout" style="grid-template-columns: 1fr 1fr">
+          <div><span>Buttress reaction (each side)</span><strong id="r-butt">—</strong></div>
+          <div><span>Total arch weight</span><strong id="r-weight">—</strong></div>
+        </div>
+      </section>
+
+      <section class="panel pro-block" data-pro>
+        <div class="pro-head"><h2>Stability Studies</h2><span class="pro-tag">PRO</span></div>
+        <p class="muted">Minimum-thickness search, hinge-collapse mechanism report and buttress sensitivity sweep.</p>
+        <div class="row">
+          <button type="button" class="btn" id="min-thick">Find Minimum Thickness</button>
+          <button type="button" class="btn small pro-unlock-inline">Unlock Pro</button>
+        </div>
+        <p class="note" id="study-out"></p>
+        <canvas id="sweep" class="plot" height="170" style="margin-top:10px"></canvas>
+      </section>
+
+      <section class="panel pro-block" data-pro>
+        <div class="pro-head"><h2>Blueprint Export</h2><span class="pro-tag">PRO</span></div>
+        <p class="muted">Export the dimensioned architectural elevation as SVG, or the full equilibrium solution as JSON.</p>
+        <div class="row">
+          <button type="button" class="btn" id="export-svg">Export SVG Blueprint</button>
+          <button type="button" class="btn" id="export-json">Export JSON</button>
+          <button type="button" class="btn small pro-unlock-inline">Unlock Pro</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">Copyright (c) 2026 ClayFolks · Runs offline in your browser · Limit-analysis model after Heyman; verify against project-specific structural assessment.</footer>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="license-core.js"></script>
+  <script src="pro-gate.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
